@@ -1,0 +1,82 @@
+version: '3.9'
+
+# ============================================================
+# PolyReader — Infraestrutura de Desenvolvimento
+# ============================================================
+# Para subir: docker compose up -d
+# Para parar: docker compose down
+# Para resetar dados: docker compose down -v
+#
+# As variáveis de ambiente são carregadas do arquivo .env
+# (copie .env.example para .env e ajuste os valores)
+# ============================================================
+
+services:
+
+  # ── PostgreSQL 16 ──────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: polyreader-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: polyreader
+      POSTGRES_USER: ${DATABASE_USER:-polyreader}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-polyreader_dev}
+      PGDATA: /var/lib/postgresql/data/pgdata
+      # Timezone do banco em UTC
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+      - "5432:5432"
+    volumes:
+      # Volume persistente: dados sobrevivem ao docker compose down
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER:-polyreader} -d polyreader"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - polyreader-net
+
+  # ── Redis 7 ────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: polyreader-redis
+    restart: unless-stopped
+    command: >
+      redis-server
+      --appendonly yes
+      --appendfsync everysec
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      # Persistência AOF: redis persiste ações a cada segundo
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - polyreader-net
+
+# ── Volumes persistentes ───────────────────────────────────────────────────
+volumes:
+  postgres_data:
+    driver: local
+    name: polyreader_postgres_data
+
+  redis_data:
+    driver: local
+    name: polyreader_redis_data
+
+# ── Rede interna ───────────────────────────────────────────────────────────
+networks:
+  polyreader-net:
+    driver: bridge
+    name: polyreader-network

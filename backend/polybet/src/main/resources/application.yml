@@ -1,0 +1,140 @@
+spring:
+  application:
+    name: polyreader
+
+  # ── Banco de dados ─────────────────────────────────────────────────────────
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/polyreader}
+    username: ${DATABASE_USER:polyreader}
+    password: ${DATABASE_PASSWORD:polyreader_dev}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      idle-timeout: 300000           # 5 minutos
+      connection-timeout: 30000      # 30 segundos
+      max-lifetime: 1800000          # 30 minutos
+      pool-name: PolyReaderHikariPool
+
+  # ── JPA / Hibernate ────────────────────────────────────────────────────────
+  jpa:
+    hibernate:
+      ddl-auto: validate             # Flyway gerencia o schema — Hibernate só valida
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: false
+        default_schema: public
+        jdbc:
+          time_zone: UTC             # Todos os timestamps em UTC
+
+  # ── Flyway: migrations versionadas ────────────────────────────────────────
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    validate-on-migrate: true
+    out-of-order: false
+
+  # ── Cache: Redis ───────────────────────────────────────────────────────────
+  cache:
+    type: redis
+    redis:
+      time-to-live: 300000          # TTL padrão: 5 minutos em ms
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 10
+          max-idle: 5
+          min-idle: 2
+
+# ── Segurança: JWT ─────────────────────────────────────────────────────────
+security:
+  jwt:
+    secret: ${JWT_SECRET:polyreader-dev-secret-key-must-be-at-least-256bits-long}
+    access-token-expiry: 900        # 15 minutos em segundos
+    refresh-token-expiry: 604800    # 7 dias em segundos
+
+# ── Polymarket APIs ────────────────────────────────────────────────────────
+polymarket:
+  gamma-api-url: https://gamma-api.polymarket.com
+  data-api-url: https://data-api.polymarket.com
+  clob-api-url: https://clob.polymarket.com
+  timeout:
+    connect: 5000                   # 5 segundos
+    read: 10000                     # 10 segundos
+  retry:
+    max-attempts: 3
+    backoff-multiplier: 2.0
+    initial-interval: 1000          # 1 segundo
+
+# ── Motor de Scoring ─────────────────────────────────────────────────────
+scoring:
+  weights:
+    volume: 0.25
+    liquidity: 0.20
+    spread: 0.20
+    smart-money: 0.25
+    trend: 0.10
+
+# ── CORS ──────────────────────────────────────────────────────────────────
+cors:
+  allowed-origins: ${ALLOWED_ORIGINS:http://localhost:4200}
+
+# ── Resilience4j: Circuit Breaker ─────────────────────────────────────────
+resilience4j:
+  circuitbreaker:
+    instances:
+      polymarket-gamma:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+      polymarket-data:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+      polymarket-clob:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+
+# ── Actuator ──────────────────────────────────────────────────────────────
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+# ── Logging ───────────────────────────────────────────────────────────────
+logging:
+  level:
+    com.polyreader: DEBUG
+    org.springframework.security: INFO
+    org.hibernate.SQL: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# ── SpringDoc / Swagger ───────────────────────────────────────────────────
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    try-it-out-enabled: true
+    operations-sorter: method
+  info:
+    title: PolyReader API
+    description: API de análise de apostas inteligentes do Polymarket
+    version: 0.0.1

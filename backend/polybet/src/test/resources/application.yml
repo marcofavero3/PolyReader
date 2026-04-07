@@ -1,0 +1,53 @@
+# Configuração para testes de integração
+spring:
+  datasource:
+    # TC = Testcontainers: inicia PostgreSQL real automaticamente
+    url: jdbc:tc:postgresql:16:///polyreader_test
+    username: test
+    password: test
+    driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  cache:
+    type: simple  # Cache simples em memória para testes (sem Redis)
+
+security:
+  jwt:
+    secret: test-secret-key-must-be-at-least-256-bits-long-for-security-reasons
+    access-token-expiry: 900
+    refresh-token-expiry: 604800
+
+cors:
+  allowed-origins: http://localhost:4200
+
+polymarket:
+  gamma-api-url: http://localhost:8089
+  data-api-url: http://localhost:8089
+  clob-api-url: http://localhost:8089
+  timeout:
+    connect: 1000
+    read: 2000
+
+scoring:
+  weights:
+    volume: 0.25
+    liquidity: 0.20
+    spread: 0.20
+    smart-money: 0.25
+    trend: 0.10
+
+logging:
+  level:
+    com.polyreader: DEBUG
+    org.springframework.security: WARN
+    org.hibernate.SQL: DEBUG

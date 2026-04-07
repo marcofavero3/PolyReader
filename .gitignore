@@ -1,0 +1,66 @@
+# ==========================================
+# PolyReader — Root .gitignore
+# ==========================================
+
+# ---- macOS ----
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# ---- Windows ----
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ---- IDEs ----
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+*.sublime-workspace
+*.code-workspace
+.project
+.classpath
+.settings/
+
+# ---- Java / Maven (Backend) ----
+backend/polybet/target/
+backend/polybet/*.log
+backend/polybet/.mvn/wrapper/maven-wrapper.jar
+!backend/polybet/.mvn/wrapper/maven-wrapper.properties
+*.class
+*.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# ---- Spring Boot ----
+backend/polybet/src/main/resources/application-local.properties
+backend/polybet/src/main/resources/application-secret.properties
+
+# ---- Node / Angular (Frontend) ----
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/.sass-cache/
+frontend/coverage/
+frontend/*.tgz
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+
+# ---- Environment / Secrets ----
+.env
+.env.local
+.env.production
+*.env
+**/*.env
+
+# ---- Docker ----
+backend/polybet/postgres-data/
+
+# ---- Logs ----
+*.log
+logs/
