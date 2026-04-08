@@ -2,6 +2,7 @@ package com.polyreader.presentation.controller;
 
 import com.polyreader.application.dto.response.TraderPositionResponse;
 import com.polyreader.application.dto.response.TraderResponse;
+import com.polyreader.application.dto.response.TraderWithPositionsResponse;
 import com.polyreader.application.usecase.GetTradersUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -44,8 +45,8 @@ public class TraderController {
     @GetMapping("/{walletAddress}/positions")
     @Operation(summary = "Posições abertas",
                description = "Lista as posições abertas de um trader em mercados ativos")
-    public List<TraderPositionResponse> getOpenPositions(
+    public TraderWithPositionsResponse getOpenPositions(
             @PathVariable String walletAddress) {
-        return getTradersUseCase.getOpenPositions(walletAddress);
+        return getTradersUseCase.getWithPositions(walletAddress);
     }
 }

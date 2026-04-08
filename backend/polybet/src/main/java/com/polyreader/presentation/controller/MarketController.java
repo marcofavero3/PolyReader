@@ -1,6 +1,7 @@
 package com.polyreader.presentation.controller;
 
 import com.polyreader.application.dto.response.MarketResponse;
+import com.polyreader.application.dto.response.PageResponse;
 import com.polyreader.application.usecase.GetMarketsUseCase;
 import com.polyreader.domain.valueobject.MarketCategory;
 import io.swagger.v3.oas.annotations.Operation;
@@ -26,10 +27,12 @@ public class MarketController {
     @GetMapping
     @Operation(summary = "Listar mercados ativos",
                description = "Retorna mercados ativos, opcionalmente filtrados por categoria")
-    public List<MarketResponse> listActive(
+    public PageResponse<MarketResponse> listActive(
             @Parameter(description = "Categoria: POLITICS, SPORTS, CRYPTO, ECONOMY, TECH, FINANCE, CLIMATE, CULTURE, OTHER")
-            @RequestParam(required = false) MarketCategory category) {
-        return getMarketsUseCase.listActive(category);
+            @RequestParam(required = false) MarketCategory category,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return getMarketsUseCase.listActive(category, page, Math.min(size, 100));
     }
 
     @GetMapping("/top")

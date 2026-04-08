@@ -4,7 +4,6 @@ import com.polyreader.application.dto.response.BetOpportunityResponse;
 import com.polyreader.application.dto.response.PageResponse;
 import com.polyreader.application.dto.response.TraderResponse;
 import com.polyreader.domain.entity.BetOpportunity;
-import com.polyreader.domain.entity.Trader;
 import com.polyreader.domain.repository.BetOpportunityRepository;
 import com.polyreader.domain.repository.TraderPositionRepository;
 import com.polyreader.domain.valueobject.MarketCategory;
@@ -69,8 +68,9 @@ public class GetOpportunitiesUseCase {
     private BetOpportunityResponse toResponse(BetOpportunity b) {
         // Busca os top traders posicionados no mesmo lado do mercado
         List<TraderResponse> topTraders = positionRepository
-                .findOpenByMarketAndSide(b.getMarket().getId(), b.getSide())
+                .findOpenByMarketConditionId(b.getMarket().getPolymarketConditionId())
                 .stream()
+                .filter(p -> p.getSide() == b.getSide())
                 .map(p -> GetTradersUseCase.toTraderResponse(p.getTrader()))
                 .limit(3)
                 .toList();

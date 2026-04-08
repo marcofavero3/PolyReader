@@ -1,6 +1,7 @@
 package com.polyreader.presentation.controller;
 
 import com.polyreader.application.dto.response.BetOpportunityResponse;
+import com.polyreader.application.dto.response.PageResponse;
 import com.polyreader.application.usecase.GetOpportunitiesUseCase;
 import com.polyreader.domain.valueobject.MarketCategory;
 import com.polyreader.domain.valueobject.Side;
@@ -11,7 +12,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/opportunities")
@@ -38,7 +38,7 @@ public class OpportunitiesController {
             - Tendência de preço (10%): variação de preço nas últimas 6h
             """
     )
-    public List<BetOpportunityResponse> getBestOpportunities(
+    public PageResponse<BetOpportunityResponse> getBestOpportunities(
             @Parameter(description = "Filtrar por categoria de mercado")
             @RequestParam(required = false) MarketCategory category,
 
